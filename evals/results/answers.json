@@ -1,12 +1,12 @@
 {
   "summary": {
-    "model": "gemini:gemini-3.5-flash-lite+gemini-3.5-flash",
+    "model": "gemini:gemini-3.5-flash-lite+gemini-3.1-flash-lite",
     "questions": 10,
     "target_cited": 1.0,
     "has_citation": 1.0,
     "removed_citations": 0,
-    "p50_seconds": 5.3,
-    "ragas_faithfulness": 0.86,
+    "p50_seconds": 3.0,
+    "ragas_faithfulness": 0.805,
     "ragas_faithfulness_scored": 5,
     "ragas_context_precision": 1.0,
     "ragas_context_precision_scored": 5
@@ -17,11 +17,10 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 12.5,
-      "answer": "When processing a redirect in `src/requests/sessions.py`, `SessionRedirectMixin.rebuild_auth` checks if the `\"Authorization\"` header is present in the request headers and invokes `SessionRedirectMixin.should_strip_auth` with the old and new URLs [2].\n\nIn `SessionRedirectMixin.should_strip_auth`, the library parses both URLs using `urlparse` and compares their hostnames [1]:\n* If `old_parsed.hostname != new_parsed.hostname`, the method immediately returns `True` [1].\n* It also evaluates port and scheme changes, returning `False` for valid `http` to `https` redirects on standard ports (80 to 443",
+      "seconds": 3.4,
+      "answer": "When a redirect occurs, `SessionRedirectMixin.rebuild_auth` checks if the `Authorization` header is present and calls `SessionRedirectMixin.should_strip_auth` to decide whether it should be removed [1, 2]. \n\n`SessionRedirectMixin.should_strip_auth` decides to strip the auth header under the following conditions:\n- If the hostnames of the old URL and new URL do not match (`old_parsed.hostname != new_parsed.hostname`), it returns `True` [1].\n- However, it makes a special exception for `http -> https` redirects on standard ports (where old port is 80 or `None`, and new port is 443 or `None`), in ",
       "cited": [
-        "src/requests/sessions.py::SessionRedirectMixin.should_strip_auth",
-        "src/requests/sessions.py::SessionRedirectMixin.rebuild_auth"
+        "src/requests/sessions.py::SessionRedirectMixin.should_strip_auth"
       ]
     },
     {
@@ -29,8 +28,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 21.1,
-      "answer": "Redirects are followed in `SessionRedirectMixin.resolve_redirects` in `src/requests/sessions.py` [2]. Inside this method, a `while url:` loop repeatedly prepares and sends redirect requests or yields them [2].\n\nThe maximum number of redirects is enforced by maintaining response history in `resp.history` during the loop [2]. In each iteration, `SessionRedirectMixin.resolve_redirects` checks if `len(resp.history) >= self.max_redirects` [2]. If the count reaches or exceeds `self.max_redirects`, a `TooManyRedirects` exception from `src/requests/exceptions.py` is raised [1, 2].",
+      "seconds": 2.5,
+      "answer": "Redirects are followed in `SessionRedirectMixin.resolve_redirects` inside `src/requests/sessions.py` [2]. The maximum number of redirects is enforced by checking if the length of `resp.history` is greater than or equal to `self.max_redirects`, which then raises a `TooManyRedirects` exception [1, 2].",
       "cited": [
         "src/requests/sessions.py::SessionRedirectMixin.resolve_redirects"
       ]
@@ -40,8 +39,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 4.9,
-      "answer": "After a 303 See Other redirect (and if the method is not \"HEAD\"), the HTTP method of the request is changed to \"GET\" [1]. This is implemented in `SessionRedirectMixin.rebuild_method` [1].",
+      "seconds": 8.0,
+      "answer": "After a 303 See Other redirect (`codes.see_other`), the HTTP method is changed to `\"GET\"`, provided that the original method is not `\"HEAD\"` [1].",
       "cited": [
         "src/requests/sessions.py::SessionRedirectMixin.rebuild_method"
       ]
@@ -51,8 +50,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 5.7,
-      "answer": "Environment variables like `HTTPS_PROXY` (retrieved via `get_environ_proxies`) and `REQUESTS_CA_BUNDLE` get merged into the request settings inside `Session.merge_environment_settings` in `src/requests/sessions.py` [1].",
+      "seconds": 5.0,
+      "answer": "Environment variables like `REQUESTS_CA_BUNDLE` and proxies (such as those obtained via `get_environ_proxies`) get merged into the request settings in `Session.merge_environment_settings` [1].",
       "cited": [
         "src/requests/sessions.py::Session.merge_environment_settings"
       ]
@@ -62,11 +61,10 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 42.3,
-      "answer": "`should_bypass_proxies` checks if a URL's hostname is in the `no_proxy` list [1]. \nIt prioritizes lowercase environment variables over uppercase, or uses the provided `no_proxy` argument [1]. \nIf the URL has no hostname (such as a `file:///` URL), it returns `True` [1]. \nIf `no_proxy` is defined, it processes the list by removing spaces and splitting by commas [1]. \nIf the hostname is an IPv4 address, it checks if any proxy IP is a valid CIDR using `is_valid_cidr` and whether the address is in the network, or if it matches the plain IP notation [1], [3]. \nOtherwise, for non-IP hostnames, it ch",
+      "seconds": 1.7,
+      "answer": "`should_bypass_proxies` first checks if `no_proxy` is defined (either via argument or by retrieving the `no_proxy` or `NO_PROXY` environment variable), and returns `True` if the URL has no hostname (such as a `file:///` URL) [1]. \n\nIf `no_proxy` is defined, it processes the comma-separated list of hosts/networks [1]. \n- If the parsed hostname is an IPv4 address, it checks if any entry in the `no_proxy` list is a valid CIDR network (`is_valid_cidr`) containing the address (`address_in_network`), or if it matches the plain IP address directly [1].\n- If it is not an IPv4 address, it checks whethe",
       "cited": [
-        "src/requests/utils.py::should_bypass_proxies",
-        "src/requests/utils.py::is_valid_cidr"
+        "src/requests/utils.py::should_bypass_proxies"
       ]
     },
     {
@@ -74,8 +72,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 1.2,
-      "answer": "The connection pool manager for a proxy is created and cached in `HTTPAdapter.proxy_manager_for` within `src/requests/adapters.py` [1].",
+      "seconds": 1.8,
+      "answer": "The connection pool manager for a proxy is created and cached in `HTTPAdapter.proxy_manager_for` [1]. When a proxy is requested, it checks if it exists in `self.proxy_manager`, and if not, creates either a `SOCKSProxyManager` or uses `proxy_from_url` before storing and returning it in `self.proxy_manager[proxy]` [1].",
       "cited": [
         "src/requests/adapters.py::HTTPAdapter.proxy_manager_for"
       ]
@@ -85,7 +83,7 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 2.6,
+      "seconds": 2.3,
       "answer": "TLS certificate verification and client certificate files are configured on the connection in the `HTTPAdapter.cert_verify` method [2].",
       "cited": [
         "src/requests/adapters.py::HTTPAdapter.cert_verify"
@@ -96,8 +94,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 1.4,
-      "answer": "`HTTPAdapter.build_response` turns a low-level urllib3 response into a `Response` object by instantiating `Response()`, setting `response.status_code` from the urllib3 response, making response headers case-insensitive via `CaseInsensitiveDict`, and determining the encoding using `get_encoding_from_headers` [1]. It then assigns the raw response, reason, URL (decoding it from bytes to utf-8 if necessary), extracts cookies into the jar, and attaches the request and connection back to the `Response` object before returning it [1].",
+      "seconds": 1.5,
+      "answer": "`HTTPAdapter.build_response` builds a `Response` object by instantiating `Response()`, assigning the status code via `getattr(resp, \"status\", None)`, and setting case-insensitive headers using `CaseInsensitiveDict(getattr(resp, \"headers\", {}))` [1]. It then sets the response encoding, raw response object (`response.raw = resp`), reason, and URL (decoding it to utf-8 if `req.url` is `bytes`) [1]. Finally, it extracts cookies into the jar, attaches the request context (`response.request = req`), and sets the connection to `self` before returning the response [1].",
       "cited": [
         "src/requests/adapters.py::HTTPAdapter.build_response"
       ]
@@ -107,8 +105,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 12.7,
-      "answer": "In `HTTPAdapter.send` (located in `src/requests/adapters.py`), the adapter sends the request via `conn.urlopen` and maps lower-level errors to `requests` exceptions [3]:\n\n- `ConnectTimeoutError` (wrapped in `MaxRetryError`) is mapped and raised as `ConnectTimeout` [3].\n- `ReadTimeoutError` (subclass of `_HTTPError`) is caught and raised as `ReadTimeout` [3].",
+      "seconds": 5.3,
+      "answer": "The adapter sends the request and maps socket errors to exceptions such as `ConnectTimeout` and `ReadTimeout` in the `HTTPAdapter.send` method located in `src/requests/adapters.py` [3].",
       "cited": [
         "src/requests/adapters.py::HTTPAdapter.send"
       ]
@@ -118,8 +116,8 @@
       "target_cited": true,
       "has_citation": true,
       "removed_citations": 0,
-      "seconds": 3.0,
-      "answer": "When a response has a 4xx or 5xx status code, the error message (`http_error_msg`) is built using an f-string containing the status code, the error type (either \"Client Error\" for 4xx or \"Server Error\" for 5xx), the decoded reason, and the request URL [1]. Specifically, for status codes between 400 and 499, it is formatted as `{self.status_code} Client Error: {reason} for url: {self.url}`, and for status codes between 500 and 599, it is formatted as `{self.status_code} Server Error: {reason} for url: {self.url}` [1]. The `reason` is decoded from `self.reason` using utf-8 first, falling back to",
+      "seconds": 4.8,
+      "answer": "The `Response.raise_for_status` method constructs an error message by first decoding the `self.reason` attribute, attempting UTF-8 decoding followed by a fallback to ISO-8859-1 if necessary [1]. For status codes in the 400\u2013499 range, the message is formatted as `\"{self.status_code} Client Error: {reason} for url: {self.url}\"` [1]. For status codes in the 500\u2013599 range, the message is formatted as `\"{self.status_code} Server Error: {reason} for url: {self.url}\"` [1]. If either condition is met, an `HTTPError` is raised containing this message and the response object [1].",
       "cited": [
         "src/requests/models.py::Response.raise_for_status"
       ]
